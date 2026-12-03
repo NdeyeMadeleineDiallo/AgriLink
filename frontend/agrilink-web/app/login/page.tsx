@@ -50,6 +50,13 @@ export default function LoginPage() {
         }),
       });
 
+      console.log("LOGIN RESPONSE :", {
+  keys: Object.keys(data || {}),
+  hasToken: Boolean(data?.token),
+  hasUser: Boolean(data?.user),
+  userKeys: Object.keys(data?.user || {}),
+});
+
       if (!data.token || !data.user) {
         throw {
           message:
