@@ -12,6 +12,7 @@ COPY --from=node /usr/local/ /usr/local/
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
+    libonig-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
