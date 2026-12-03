@@ -77,5 +77,4 @@ RUN chown -R www-data:www-data storage bootstrap/cache \
 EXPOSE 10000
 
 # Démarrage Apache
-
-CMD ["bash", "-c", "echo '===== DIAGNOSTIC MPM AU DEMARRAGE ====='; echo '--- Fichiers MPM dans mods-enabled ---'; ls -la /etc/apache2/mods-enabled/mpm_* 2>&1 || true; echo '--- Directives LoadModule MPM ---'; grep -Rni 'LoadModule mpm_' /etc/apache2 2>/dev/null || true; echo '--- Modules Apache ---'; apache2ctl -M 2>&1 || true; echo '===== DEMARRAGE APACHE ====='; sed -i \"s/Listen 80/Listen ${PORT:-10000}/\" /etc/apache2/ports.conf; sed -i \"s/<VirtualHost \\*:80>/<VirtualHost *:${PORT:-10000}>/\" /etc/apache2/sites-available/000-default.conf; apache2-foreground"]
+CMD ["bash", "-c", "set -e; echo '===== CORRECTION MPM AU DEMARRAGE ====='; rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf; a2enmod mpm_prefork rewrite headers; echo '===== VERIFICATION MPM ====='; apache2ctl -M 2>&1 | grep mpm; apache2ctl configtest; sed -i \"s/Listen 80/Listen ${PORT:-10000}/\" /etc/apache2/ports.conf; sed -i \"s/<VirtualHost \\*:80>/<VirtualHost *:${PORT:-10000}>/\" /etc/apache2/sites-available/000-default.conf; echo '===== DEMARRAGE APACHE ====='; exec apache2-foreground"]
