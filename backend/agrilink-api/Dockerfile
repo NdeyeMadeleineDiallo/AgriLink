@@ -29,7 +29,10 @@ RUN apt-get update && apt-get install -y \
         gd \
         zip \
         intl \
-    && a2enmod rewrite headers \
+    && (a2dismod mpm_event 2>/dev/null || true) \
+    && (a2dismod mpm_worker 2>/dev/null || true) \
+    && a2enmod mpm_prefork rewrite headers \
+    && apache2ctl configtest \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
