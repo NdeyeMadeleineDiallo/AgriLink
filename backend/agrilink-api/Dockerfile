@@ -30,9 +30,13 @@ RUN apt-get update && apt-get install -y \
         zip \
         intl \
    
-    && rm -f /etc/apache2/mods-enabled/mpm_*.load \
-             /etc/apache2/mods-enabled/mpm_*.conf \
+  
+    && (a2dismod mpm_event 2>/dev/null || true) \
+    && (a2dismod mpm_worker 2>/dev/null || true) \
     && a2enmod mpm_prefork rewrite headers \
+    && echo "=== MODULES MPM ACTIFS ===" \
+    && ls -la /etc/apache2/mods-enabled/mpm* \
+    && apache2ctl -M 2>&1 | grep mpm \
     && test "$(apache2ctl -M 2>/dev/null | grep -c 'mpm_')" -eq 1 \
     && apache2ctl configtest \
     && apt-get clean \
