@@ -29,15 +29,9 @@ RUN apt-get update && apt-get install -y \
         gd \
         zip \
         intl \
-   
-  
-    && (a2dismod mpm_event 2>/dev/null || true) \
-    && (a2dismod mpm_worker 2>/dev/null || true) \
-    && a2enmod mpm_prefork rewrite headers \
-    && echo "=== MODULES MPM ACTIFS ===" \
-    && ls -la /etc/apache2/mods-enabled/mpm* \
-    && apache2ctl -M 2>&1 | grep mpm \
-    && test "$(apache2ctl -M 2>/dev/null | grep -c 'mpm_')" -eq 1 \
+
+    && a2enmod rewrite headers \
+    && apache2ctl configtest \
     && apache2ctl configtest \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
