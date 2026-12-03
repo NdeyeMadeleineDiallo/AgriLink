@@ -71,6 +71,20 @@ RUN sed -ri \
     -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}/../!g' \
     /etc/apache2/apache2.conf
 
+
+# Configuration CORS directement dans Apache
+RUN printf '%s\n' \
+    '<IfModule mod_headers.c>' \
+    '    Header always set Access-Control-Allow-Origin "https://agri-link-nu.vercel.app"' \
+    '    Header always set Access-Control-Allow-Credentials "true"' \
+    '    Header always set Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"' \
+    '    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With, X-XSRF-TOKEN, Accept, Origin"' \
+    '    Header always set Vary "Origin"' \
+    '</IfModule>' \
+    > /etc/apache2/conf-available/cors.conf \
+    && a2enconf cors \
+    && apache2ctl configtest
+
     
 # Autoriser Apache à lire le .htaccess de Laravel
 RUN printf '<Directory /var/www/html/public>\n\
