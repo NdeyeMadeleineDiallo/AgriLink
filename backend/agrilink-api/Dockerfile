@@ -55,6 +55,8 @@ RUN composer install \
     --no-interaction \
     --prefer-dist \
     --optimize-autoloader
+    
+RUN php artisan config:clear
 
 # Compiler les ressources Vite
 RUN npm install && npm run build
