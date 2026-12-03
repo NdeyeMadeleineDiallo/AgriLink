@@ -103,4 +103,4 @@ RUN chown -R www-data:www-data storage bootstrap/cache \
 EXPOSE 10000
 
 # Démarrage Apache
-CMD ["bash", "-c", "PORT=${PORT:-8080}; printf 'Listen 0.0.0.0:%s\\n' \"$PORT\" > /etc/apache2/ports.conf; sed -ri 's/<VirtualHost \\*:80>/<VirtualHost *:'\"$PORT\"'>/' /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
+CMD ["bash", "-c", "PORT=${PORT:-8080}; rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf; a2enmod mpm_prefork; printf 'Listen 0.0.0.0:%s\\n' \"$PORT\" > /etc/apache2/ports.conf; sed -ri 's/<VirtualHost \\*:80>/<VirtualHost *:'\"$PORT\"'>/' /etc/apache2/sites-available/000-default.conf; echo '===== MPM ACTIFS ====='; apache2ctl -M 2>&1 | grep mpm; exec apache2-foreground"]
