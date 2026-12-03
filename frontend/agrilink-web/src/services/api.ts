@@ -7,20 +7,23 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://127.0.0.1:8000/api";
 
+
 async function parseResponse(response: Response) {
-  const contentType = response.headers.get("content-type");
-
-  if (contentType?.includes("application/json")) {
-    return response.json();
-  }
-
   const text = await response.text();
 
-  return {
-    message:
-      text || "Une erreur inattendue est survenue.",
-  };
+  if (!text) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {
+      message: text || "Une erreur inattendue est survenue.",
+    };
+  }
 }
+
 
 function handleUnauthenticated(response: Response) {
   if (
